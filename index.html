@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triangle Sound Garden</title>
+
+  <script src="https://unpkg.com/tone"></script>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: rgb(54, 97, 146);
+      cursor: crosshair;
+      font-family: "Palatino Linotype", Palatino, serif;
+    }
+
+    .instruction {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      z-index: 100;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .triangle {
+      position: absolute;
+      width: 0;
+      height: 0;
+      cursor: pointer;
+      transition: filter 0.3s ease, transform 0.3s ease;
+      animation: rotateTriangle 6s linear infinite;
+    }
+
+    .triangle:hover {
+      filter: blur(2px);
+    }
+
+    @keyframes rotateTriangle {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="instruction">click the rotating triangles</div>
+
+  <script>
+    const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+    const notes = [
+  ["C6", "E6", "G6"],
+  ["D6", "F6", "A6"],
+  ["E6", "G6", "B6"],
+  ["F6", "A6", "C7"],
+  ["G6", "B6", "D7"],
+  ["A6", "C7", "E7"],
+  ["B5", "D6", "F6"]
+];
+
+const colors = [
+  "#ff00ff",
+  "#00ffff",
+  "#39ff14",
+  "#fffb00",
+  "#ff073a",
+  "#ff8c00",
+  "#7f00ff",
+  "#00ff9f"
+];
+
+    for (let i = 0; i < 45; i++) {
+      const triangle = document.createElement("div");
+      triangle.classList.add("triangle");
+
+      const size = Math.random() * 50 + 25;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+
+      triangle.style.borderLeft = size + "px solid transparent";
+      triangle.style.borderRight = size + "px solid transparent";
+      triangle.style.borderBottom = size * 1.6 + "px solid " + color;
+
+      triangle.style.left = Math.random() * window.innerWidth + "px";
+      triangle.style.top = Math.random() * window.innerHeight + "px";
+
+      triangle.style.animationDuration = Math.random() * 8 + 3 + "s";
+
+      triangle.addEventListener("click", async function () {
+        await Tone.start();
+
+        const chord = notes[Math.floor(Math.random() * notes.length)];
+        synth.triggerAttackRelease(chord, "8n");
+
+        triangle.style.filter = "blur(5px)";
+        triangle.style.transform = "scale(1.4)";
+
+        setTimeout(function () {
+          triangle.style.filter = "blur(0px)";
+          triangle.style.transform = "scale(1)";
+        }, 300);
+      });
+
+      document.body.appendChild(triangle);
+    }
+  </script>
+</body>
+</html>
